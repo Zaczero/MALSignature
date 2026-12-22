@@ -308,10 +308,24 @@ function initializeResult() {
       "The signature isn’t available yet. Go back to the generator and try again.";
   });
   preview.replaceChildren(image);
-  document.querySelector("#result-description")!.textContent =
-    `Made for ${username}. Ready for wherever you call home.`;
-  document.querySelector("#result-size")!.textContent =
-    `${style === "small" ? "Compact" : "Normal"} · 400 × ${height} pixels · PNG`;
+  const strong = (text: string) => {
+    const element = document.createElement("strong");
+    element.textContent = text;
+    return element;
+  };
+  document
+    .querySelector("#result-description")!
+    .replaceChildren(
+      "Made for ",
+      strong(username),
+      ". Ready for wherever you call home.",
+    );
+  document
+    .querySelector("#result-size")!
+    .replaceChildren(
+      strong(style === "small" ? "Compact" : "Normal"),
+      ` · 400 × ${height} pixels · PNG`,
+    );
   const values = {
     url: imageUrl,
     bbcode: `[URL="https://malsignature.com/"][IMG]${imageUrl}[/IMG][/URL]`,

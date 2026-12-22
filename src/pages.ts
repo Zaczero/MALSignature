@@ -48,7 +48,7 @@ ${options.noindex ? '<meta name="robots" content="noindex">' : ""}
    <nav aria-label="Main navigation"><span class="nav-indicator" aria-hidden="true"></span><a href="/" ${path === "/" || path === "/signature/" ? 'aria-current="page"' : ""}>Generator</a><a href="/ranking/" ${path.startsWith("/ranking") ? 'aria-current="page"' : ""}>Leaderboard</a></nav>
 </header>
 <main id="main" tabindex="-1">${content}</main>
-<footer class="site-footer"><span>Made for the anime you love.</span><span>By <a href="https://monicz.dev/">Zaczero</a><span class="footer-dot" aria-hidden="true">·</span><a href="https://github.com/Zaczero/MALSignature">Source</a></span><small>Independent project. Not affiliated with MyAnimeList.</small></footer>
+<footer class="site-footer"><span>Made for the anime you love.</span><span class="footer-links">By <a href="https://monicz.dev/">Zaczero</a><span class="footer-dot" aria-hidden="true">·</span><a href="https://github.com/Zaczero/MALSignature">Source</a></span><small>Independent project. Not affiliated with MyAnimeList.</small></footer>
 <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
 </body></html>`;
 }
@@ -81,9 +81,9 @@ export function home(ga = "") {
   <div class="preview-pane">
     <div class="preview-heading"><span>THE ORIGINAL LOOK</span><span class="preview-badge">Live stats. Timeless style.</span></div>
     <div class="signature-display"><img src="/assets/example-normal.webp" alt="Example normal signature for Zaczer_o, with profile picture, anime statistics and three recent anime" width="400" height="135" decoding="async"></div>
-    <div class="preview-caption"><span class="mini-line" aria-hidden="true"></span> Normal · 400 × 135</div>
+    <div class="preview-caption"><span class="mini-line" aria-hidden="true"></span> <span><strong>Normal</strong> · 400 × 135</span></div>
     <div class="signature-display compact-preview"><img src="/assets/example-small.webp" alt="Example compact signature with the same profile picture and statistics" width="400" height="63" decoding="async"></div>
-    <div class="preview-caption"><span class="mini-line" aria-hidden="true"></span> Compact · 400 × 63</div>
+    <div class="preview-caption"><span class="mini-line" aria-hidden="true"></span> <span><strong>Compact</strong> · 400 × 63</span></div>
     <p class="preview-note">Two sizes. Same you.</p>
   </div>
 </section>
@@ -104,7 +104,7 @@ export function result(ga = "") {
     `
 <section class="page-heading"><p class="eyebrow">READY WHEN YOU ARE</p><h1>Your little <span class="gradient-text">anime story.</span></h1><p id="result-description">Choose a style, copy your code, and make yourself at home.</p></section>
 <section class="glass result-panel" aria-label="Your signature">
-  <div class="result-top"><a href="/" class="text-link">← Create another</a><div class="style-switch" role="group" aria-label="Signature size"><button type="button" data-style="normal" aria-pressed="true">Normal</button><button type="button" data-style="small" aria-pressed="false">Compact</button></div></div>
+  <div class="result-top"><a href="/" class="text-link"><span class="text-link-arrow" aria-hidden="true">←</span> <span class="text-link-label">Create another</span></a><div class="style-switch" role="group" aria-label="Signature size"><button type="button" data-style="normal" aria-pressed="true">Normal</button><button type="button" data-style="small" aria-pressed="false">Compact</button></div></div>
   <div class="result-preview" id="result-preview"><p>Enter your username on the <a href="/">generator</a> to see your signature.</p></div>
   <p class="result-size" id="result-size"></p>
   <div class="embed-fields">
@@ -166,7 +166,7 @@ export function rankingPage(ranking: Ranking, page: number, ga = "") {
     `
 <section class="page-heading ranking-heading"><p class="eyebrow">A LITTLE FRIENDLY COMPETITION</p><h1>Popular <span class="gradient-text">signatures.</span></h1></section>
 <section class="glass ranking-panel" aria-labelledby="ranking-heading">
-  <div class="ranking-top"><div><h2 id="ranking-heading" class="sr-only">Most popular signatures</h2><p>${total.toLocaleString("en")} signatures · Updated <time datetime="${date.toISOString()}">${dateLabel}</time></p></div>
+  <div class="ranking-top"><div><h2 id="ranking-heading" class="sr-only">Most popular signatures</h2><p><strong>${total.toLocaleString("en")}</strong> signatures · Updated <time datetime="${date.toISOString()}">${dateLabel}</time></p></div>
   <form id="search-form" role="search"><label class="sr-only" for="ranking-search">Find a MyAnimeList username in the ranking</label><input id="ranking-search" name="q" placeholder="Find your username" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="secondary-button" type="submit">Find ${icon("arrow")}</button></form></div>
   <p class="search-message" id="search-message" role="status"></p>
   <div class="table-scroll"><table><caption class="sr-only">Most popular signatures over the last 30 days, page ${page} of ${pages}.</caption><thead><tr><th scope="col">Rank</th><th scope="col">MyAnimeList user</th><th scope="col" class="numeric">Popularity</th></tr></thead><tbody>
@@ -181,7 +181,7 @@ export function rankingPage(ranking: Ranking, page: number, ga = "") {
       : '<tr><td colspan="3">The first ranking snapshot is on its way.</td></tr>'
   }
   </tbody></table></div>
-  <div class="ranking-bottom"><p>Last 30 days · Updated daily.</p><nav class="pagination" aria-label="Leaderboard pages">${page > 1 ? `<a href="${url(page - 1)}" ${page > 2 ? 'rel="nofollow"' : ""} aria-label="Previous page">←</a>` : ""}${navigation}${page < pages ? `<a href="${url(page + 1)}" rel="nofollow" aria-label="Next page">→</a>` : ""}</nav></div>
+  <div class="ranking-bottom"><p>Last 30 days · Updated daily.</p><nav class="pagination" aria-label="Leaderboard pages">${page > 1 ? `<a href="${url(page - 1)}" ${page > 2 ? 'rel="nofollow"' : ""} aria-label="Previous page"><span class="page-arrow page-arrow-back">←</span></a>` : ""}${navigation}${page < pages ? `<a href="${url(page + 1)}" rel="nofollow" aria-label="Next page"><span class="page-arrow">→</span></a>` : ""}</nav></div>
 </section>`,
     { ga, noindex: page > 1 },
   );

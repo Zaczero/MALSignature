@@ -3,9 +3,17 @@
   navigation: auto;
 }
 :root {
-  --size-8: 3rem;
   --radius-4: 2rem;
   --ease-3: cubic-bezier(0.25, 0, 0.3, 1);
+  /* Captions and labels, supporting copy, then controls and body copy. */
+  --font-caption: 0.8125rem;
+  --font-support: 0.875rem;
+  --font-body: 0.9375rem;
+  /* Heavy against regular, as in the wordmark; strong marks names, numbers and labels. */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-strong: 650;
+  --weight-heavy: 780;
   color-scheme: dark;
   --text: #f2f3ff;
   --muted: #b4b8d0;
@@ -13,6 +21,7 @@
   --line: #c8caff20;
   --violet: #bcb1ff;
   --blue: #9cd5ff;
+  --danger: #ffbac5;
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
@@ -74,9 +83,6 @@ a {
   text-decoration-color: #abb5ff70;
   text-underline-offset: 0.22em;
 }
-a:hover {
-  color: var(--blue);
-}
 button,
 input {
   font: inherit;
@@ -93,16 +99,24 @@ button:disabled {
   cursor: wait;
   opacity: 0.7;
 }
+a,
 button,
-.primary-button,
 input,
-.pagination a,
-.site-header nav a {
-  transition:
-    background 0.18s var(--ease-3),
-    border-color 0.18s var(--ease-3),
-    box-shadow 0.18s var(--ease-3),
-    transform 0.18s var(--ease-3);
+tbody tr,
+.brand-mark,
+.brand-light,
+.primary-button::before,
+.primary-button svg,
+.secondary-button svg,
+.text-link-arrow,
+.text-link-label,
+.page-arrow,
+.popularity-bar > span {
+  transition-duration: 0.2s;
+  transition-timing-function: var(--ease-3);
+  transition-property:
+    color, background-color, background-size, border-color, box-shadow,
+    text-decoration-color, opacity, filter, translate, scale;
 }
 :focus-visible {
   outline: 2px solid var(--blue);
@@ -154,11 +168,11 @@ main h1[tabindex="-1"]:focus {
   gap: 0.7rem;
   text-decoration: none;
   font-size: 1.12rem;
-  font-weight: 750;
+  font-weight: var(--weight-heavy);
   letter-spacing: -0.025em;
 }
 .brand-light {
-  font-weight: 430;
+  font-weight: var(--weight-regular);
   color: #d3d7eb;
 }
 .brand-mark {
@@ -204,8 +218,8 @@ main h1[tabindex="-1"]:focus {
   padding: 0.65rem 1.15rem;
   border-radius: 100px;
   text-decoration: none;
-  font-size: 0.83rem;
-  font-weight: 550;
+  font-size: var(--font-body);
+  font-weight: var(--weight-medium);
   color: #bac0da;
 }
 .site-header nav a[aria-current] {
@@ -226,19 +240,19 @@ main h1[tabindex="-1"]:focus {
 main {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 0 var(--size-8);
+  padding: 0 2.25rem;
   outline: none;
 }
 .hero,
 .page-heading {
   text-align: center;
-  padding: 2.8rem 0 2.9rem;
+  padding: 2rem 0 2.4rem;
 }
 .eyebrow,
 .section-label {
-  font-size: 0.67rem;
-  font-weight: 650;
-  letter-spacing: 0.19em;
+  font-size: var(--font-caption);
+  font-weight: var(--weight-strong);
+  letter-spacing: 0.14em;
   color: #b8bce0;
 }
 .eyebrow {
@@ -258,13 +272,14 @@ main {
   flex-shrink: 0;
 }
 h1 {
-  font-size: clamp(2.6rem, 5.8vw, 4.6rem);
+  font-size: clamp(2.6rem, 5.4vw, 4.25rem);
   line-height: 1.1;
-  letter-spacing: -0.055em;
-  font-weight: 620;
+  letter-spacing: -0.045em;
+  font-weight: var(--weight-medium);
   margin: 0;
 }
 .gradient-text {
+  font-weight: var(--weight-heavy);
   background: linear-gradient(110deg, #d3c8ff 10%, #aaa7ff 50%, #a0d9f0 95%);
   color: transparent;
   background-clip: text;
@@ -272,10 +287,10 @@ h1 {
 .hero-description,
 .page-heading > p:last-child {
   color: var(--muted);
-  font-size: 1rem;
-  line-height: 1.75;
-  margin: 1.3rem 0 0;
-  min-height: 3.5em;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  margin: 1.1rem 0 0;
+  min-height: 3.2em;
 }
 .glass {
   position: relative;
@@ -305,8 +320,12 @@ h1 {
 .generator-content {
   padding: 2.5rem;
 }
+strong {
+  font-weight: var(--weight-strong);
+  color: var(--text);
+}
 h2 {
-  font-weight: 580;
+  font-weight: var(--weight-strong);
   letter-spacing: -0.035em;
 }
 .generator-content h2 {
@@ -315,14 +334,14 @@ h2 {
   margin: 0.85rem 0 0.75rem;
 }
 .generator-content > p {
-  font-size: 0.86rem;
+  font-size: var(--font-body);
   color: var(--muted);
   line-height: 1.7;
 }
 form label {
   display: block;
-  font-size: 0.78rem;
-  font-weight: 550;
+  font-size: var(--font-support);
+  font-weight: var(--weight-strong);
   margin-bottom: 0.6rem;
   color: #d9dbed;
 }
@@ -339,8 +358,12 @@ input {
   border-radius: 11px;
   line-height: 1.4;
 }
-input:hover {
-  border-color: #b2bce262;
+input:focus {
+  border-color: var(--violet);
+  background: #080d22b3;
+}
+input[aria-invalid="true"] {
+  border-color: var(--danger);
 }
 input::placeholder {
   color: #9ba4c1;
@@ -348,11 +371,13 @@ input::placeholder {
 }
 .field-help {
   color: var(--subtle);
-  font-size: 0.71rem;
+  font-size: var(--font-caption);
   line-height: 1.5;
   margin: 0.6rem 0 1.25rem;
 }
 .primary-button {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -365,18 +390,30 @@ input::placeholder {
   box-shadow:
     inset 0 1px #ffffff24,
     0 4px 18px #5e53ba24;
-  font-weight: 570;
-  font-size: 0.84rem;
+  font-weight: var(--weight-strong);
+  font-size: var(--font-body);
   text-decoration: none;
   min-height: 46px;
 }
-.primary-button:hover {
-  background: linear-gradient(110deg, #8573d9, #6570bb);
-  box-shadow:
-    inset 0 1px #ffffff24,
-    0 6px 24px #8d7de430;
-  transform: translateY(-1px);
-  color: #fff;
+.primary-button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(110deg, #8069d8, #5f6dc4);
+  opacity: 0;
+}
+form[aria-busy="true"] .primary-button svg {
+  animation: working 0.9s var(--ease-3) infinite alternate;
+}
+@keyframes working {
+  from {
+    translate: -6px;
+  }
+  to {
+    translate: 4px;
+  }
 }
 #generate-form .primary-button {
   width: 100%;
@@ -384,8 +421,8 @@ input::placeholder {
 }
 .form-error {
   margin: 0.8rem 0 0;
-  color: #ffbac5;
-  font-size: 0.8rem;
+  color: var(--danger);
+  font-size: var(--font-support);
   line-height: 1.6;
 }
 .form-error:empty {
@@ -397,7 +434,6 @@ input::placeholder {
   border-left: 1px solid var(--line);
   display: flex;
   flex-direction: column;
-  justify-content: center;
 }
 .preview-heading {
   display: flex;
@@ -405,16 +441,16 @@ input::placeholder {
   align-items: center;
   gap: 0.6rem;
   color: #b5bfda;
-  font-size: 0.6rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-size: var(--font-caption);
+  font-weight: var(--weight-strong);
+  letter-spacing: 0.08em;
   margin-bottom: 1.5rem;
 }
 .preview-badge {
   color: #c0c2dc;
-  font-size: 0.6rem;
+  font-size: var(--font-caption);
   letter-spacing: 0;
-  font-weight: 400;
+  font-weight: var(--weight-regular);
 }
 .signature-display {
   display: flex;
@@ -437,7 +473,7 @@ input::placeholder {
   align-items: center;
   gap: 0.5rem;
   margin: 0.6rem 0 1.15rem;
-  font-size: 0.62rem;
+  font-size: var(--font-caption);
   color: #a8b1cc;
   letter-spacing: 0.04em;
 }
@@ -450,7 +486,7 @@ input::placeholder {
 .preview-note {
   margin: 0.25rem 0 0;
   color: var(--subtle);
-  font-size: 0.72rem;
+  font-size: var(--font-support);
   text-align: center;
 }
 .features {
@@ -461,16 +497,18 @@ input::placeholder {
 }
 .feature-number {
   color: #b6b3e9;
-  font-size: 0.68rem;
+  font-size: var(--font-caption);
+  font-weight: var(--weight-heavy);
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.15em;
 }
 .features h2 {
-  font-size: 0.95rem;
+  font-size: 1.0625rem;
   margin: 0.7rem 0 0.5rem;
   letter-spacing: -0.015em;
 }
 .features p {
-  font-size: 0.8rem;
+  font-size: var(--font-body);
   line-height: 1.75;
   color: var(--muted);
   margin: 0;
@@ -483,17 +521,25 @@ input::placeholder {
   padding: 2.5rem 0 2rem;
   margin: 1.5rem auto 0;
   border-top: 1px solid var(--line);
-  font-size: 0.73rem;
+  font-size: var(--font-support);
   color: var(--muted);
   gap: 0.7rem;
 }
-.site-footer a {
+.site-footer a,
+.text-link-label {
+  color: #e0e2f6;
+  font-weight: var(--weight-strong);
   text-decoration: none;
-  color: #d1d4ed;
+  padding-block: 0.3rem;
+  background:
+    linear-gradient(90deg, var(--violet), var(--blue)) 0 calc(100% - 0.2rem) / 0
+    1px no-repeat,
+    linear-gradient(#abb5ff59, #abb5ff59) 0 calc(100% - 0.2rem) / 100% 1px
+    no-repeat;
 }
 .site-footer small {
   width: 100%;
-  font-size: 0.66rem;
+  font-size: var(--font-caption);
   color: var(--subtle);
 }
 .footer-dot {
@@ -512,9 +558,16 @@ input::placeholder {
   gap: 1rem;
 }
 .text-link {
-  font-size: 0.8rem;
+  /* Extends the touch area without moving the layout. */
+  padding-block: 0.8rem;
+  margin-block: -0.8rem;
+  font-size: var(--font-body);
   text-decoration: none;
   color: var(--muted);
+}
+.text-link-arrow,
+.page-arrow {
+  display: inline-block;
 }
 .style-switch {
   display: grid;
@@ -546,7 +599,8 @@ input::placeholder {
   color: var(--muted);
   border-radius: 7px;
   padding: 0.6rem 1rem;
-  font-size: 0.78rem;
+  font-size: var(--font-support);
+  font-weight: var(--weight-medium);
   min-height: 38px;
 }
 .style-switch button[aria-pressed="true"] {
@@ -574,7 +628,7 @@ input::placeholder {
 }
 .result-size {
   color: var(--subtle);
-  font-size: 0.72rem;
+  font-size: var(--font-caption);
   text-align: center;
   margin: 0 0 2rem;
 }
@@ -585,14 +639,14 @@ input::placeholder {
   display: flex;
   align-items: baseline;
   gap: 0.7rem;
-  font-size: 0.8rem;
+  font-size: var(--font-support);
   margin-bottom: 0.55rem;
-  font-weight: 550;
+  font-weight: var(--weight-strong);
 }
 .embed-field label span {
   color: var(--subtle);
-  font-size: 0.68rem;
-  font-weight: 400;
+  font-size: var(--font-caption);
+  font-weight: var(--weight-regular);
 }
 .copy-row {
   display: flex;
@@ -600,7 +654,7 @@ input::placeholder {
 }
 .copy-row input {
   font-family: ui-monospace, SFMono-Regular, monospace;
-  font-size: 0.74rem;
+  font-size: var(--font-caption);
 }
 .copy-button,
 .secondary-button {
@@ -614,11 +668,13 @@ input::placeholder {
   border-radius: 10px;
   padding: 0.7rem 1rem;
   min-height: 44px;
-  font-size: 0.8rem;
+  font-size: var(--font-support);
+  font-weight: var(--weight-strong);
 }
-.copy-button:hover,
-.secondary-button:hover {
-  background: #aca5ed30;
+.copy-button[data-copied] {
+  color: #b9f0d2;
+  border-color: #8fdcb566;
+  background-color: #6fcf9c1f;
 }
 .copy-button svg {
   width: 16px;
@@ -630,7 +686,7 @@ input::placeholder {
   justify-content: center;
   gap: 0.6rem;
   color: var(--muted);
-  font-size: 0.73rem;
+  font-size: var(--font-support);
   margin: 2rem 0 0.2rem;
 }
 .ranking-panel {
@@ -645,6 +701,7 @@ input::placeholder {
 }
 .ranking-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
@@ -657,20 +714,22 @@ input::placeholder {
 .ranking-top p {
   margin: 0;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: var(--font-support);
 }
 #search-form {
   display: flex;
+  flex: 0 1 22rem;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  max-width: 350px;
 }
 #search-form input {
-  font-size: 0.8rem;
+  flex: 1 1 11rem;
+  font-size: var(--font-body);
 }
 .search-message {
   color: #c9ccf0;
   margin: 0 2rem 1rem;
-  font-size: 0.8rem;
+  font-size: var(--font-support);
 }
 .search-message:empty {
   display: none;
@@ -678,7 +737,7 @@ input::placeholder {
 table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 0.82rem;
+  font-size: var(--font-body);
 }
 thead {
   background: #090d223a;
@@ -691,19 +750,25 @@ td {
 }
 thead th {
   color: #b6bed6;
-  font-size: 0.67rem;
+  font-size: var(--font-caption);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  font-weight: 550;
+  font-weight: var(--weight-strong);
 }
 tbody th {
-  font-weight: 500;
+  font-weight: var(--weight-strong);
+  padding: 0;
 }
 tbody th a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.4rem 1.5rem;
   text-decoration: none;
 }
-tbody tr:hover {
-  background: #d5d2ff06;
+tbody th a:focus-visible {
+  outline-offset: -4px;
+  border-radius: 10px;
 }
 tbody tr:target,
 tbody tr.search-match {
@@ -733,6 +798,7 @@ tbody .numeric {
 }
 .popularity-score {
   display: block;
+  font-weight: var(--weight-medium);
 }
 .popularity-bar {
   display: block;
@@ -753,13 +819,14 @@ tbody .numeric {
   justify-content: center;
   min-width: 2.1rem;
   color: #aeb8d3;
-  font-size: 0.75rem;
+  font-size: var(--font-support);
   font-variant-numeric: tabular-nums;
 }
 .rank-1,
 .rank-2,
 .rank-3 {
-  padding: 0 0.55rem;
+  font-weight: var(--weight-heavy);
+  padding: 0.1rem 0.55rem;
   border-radius: 7px;
   background: #b7b2ff12;
 }
@@ -783,7 +850,7 @@ tbody .numeric {
 }
 .ranking-bottom p {
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: var(--font-caption);
   line-height: 1.7;
   margin: 0;
 }
@@ -795,16 +862,17 @@ tbody .numeric {
 .pagination a {
   display: grid;
   place-items: center;
-  min-width: 38px;
+  min-width: 40px;
   min-height: 40px;
+  border: 1px solid transparent;
   border-radius: 8px;
-  font-size: 0.75rem;
+  font-size: var(--font-support);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
   text-decoration: none;
 }
-.pagination a:hover {
-  background: #a5a4f317;
-}
 .pagination a[aria-current] {
+  font-weight: var(--weight-heavy);
   background: #a5a4f32a;
   color: #fff;
 }
@@ -825,6 +893,117 @@ tbody .numeric {
 .empty-state .primary-button {
   margin-top: 1rem;
 }
+::selection {
+  color: #fff;
+  background: #7f6fd0;
+}
+
+/* Touch keeps the last tapped control hovered, so exclude it rather than require `hover: hover`,
+   which some desktops with a working mouse do not report. */
+@media not (pointer: coarse) {
+  a:hover {
+    color: var(--blue);
+  }
+  .brand:hover .brand-light,
+  .brand:hover .brand-mark {
+    color: var(--blue);
+  }
+  .brand:hover .brand-mark {
+    border-color: #9cd5ff80;
+    box-shadow:
+      inset 0 1px #ffffff2b,
+      0 0 22px #9cd5ff33;
+  }
+  .site-header nav a:hover {
+    color: #fff;
+    background-color: #c3c1f914;
+  }
+  input:hover:not(:focus, [aria-invalid="true"]) {
+    border-color: #b2bce27a;
+  }
+  .primary-button:hover:not(:disabled) {
+    color: #fff;
+    border-color: #d5d1ff8c;
+    box-shadow:
+      inset 0 1px #ffffff38,
+      0 8px 28px #8d7de457;
+    translate: 0 -1px;
+  }
+  .primary-button:hover:not(:disabled)::before {
+    opacity: 1;
+  }
+  .primary-button:hover:not(:disabled) svg {
+    translate: 4px;
+  }
+  .copy-button:hover:not([data-copied]),
+  .secondary-button:hover {
+    color: #fff;
+    border-color: #bcb4ff80;
+    background-color: #aca5ed3b;
+  }
+  .secondary-button:hover svg {
+    translate: 3px;
+  }
+  .style-switch button:hover:not([aria-pressed="true"]) {
+    color: #fff;
+    background-color: #a5a4f31a;
+  }
+  .site-footer a:hover,
+  .text-link:hover .text-link-label {
+    color: #fff;
+    background-size:
+      100% 1px,
+      100% 1px;
+  }
+  .text-link:hover {
+    color: var(--violet);
+  }
+  .text-link:hover .text-link-arrow {
+    translate: -4px;
+  }
+  .result-preview a:hover {
+    text-decoration-color: currentcolor;
+  }
+  tbody tr:hover:not(:target, .search-match) {
+    background-color: #b9b1ff17;
+  }
+  tbody tr:hover .popularity-bar > span {
+    filter: brightness(1.2) saturate(1.25);
+  }
+  .pagination a:hover:not([aria-current]) {
+    color: #fff;
+    border-color: #bcb4ff59;
+    background-color: #a5a4f326;
+  }
+  .pagination a:hover .page-arrow {
+    translate: 2px;
+  }
+  .pagination a:hover .page-arrow-back {
+    translate: -2px;
+  }
+}
+/* The keyboard gets the same cues as the pointer. */
+.site-footer a:focus-visible,
+.text-link:focus-visible .text-link-label {
+  color: #fff;
+  background-size:
+    100% 1px,
+    100% 1px;
+}
+.primary-button:active:not(:disabled),
+.secondary-button:active,
+.copy-button:active,
+.pagination a:active,
+.style-switch button:active,
+.site-header nav a:active {
+  translate: 0;
+  scale: 0.975;
+  transition-duration: 0.06s;
+}
+tbody tr:has(a:active):not(:target, .search-match) {
+  background-color: #b9b1ff29;
+}
+
 @media (max-width: 900px) {
   .workbench {
     grid-template-columns: 1fr 1.15fr;
@@ -845,7 +1024,7 @@ tbody .numeric {
     flex-direction: column;
   }
   #search-form {
-    max-width: none;
+    flex: none;
     width: 100%;
   }
 }
@@ -870,7 +1049,7 @@ tbody .numeric {
     justify-content: center;
     min-height: 44px;
     padding: 0.5rem 0.65rem;
-    font-size: 0.75rem;
+    font-size: var(--font-support);
   }
   main {
     padding: 0 1rem;
@@ -886,13 +1065,13 @@ tbody .numeric {
   }
   .eyebrow {
     margin-bottom: 0.9rem;
-    font-size: 0.6rem;
-    letter-spacing: 0.14em;
+    font-size: var(--font-caption);
+    letter-spacing: 0.1em;
     flex-wrap: wrap;
   }
   .hero-description,
   .page-heading > p:last-child {
-    font-size: 0.88rem;
+    font-size: 1rem;
     line-height: 1.6;
     min-height: 0;
     margin-top: 1rem;
@@ -932,7 +1111,7 @@ tbody .numeric {
     font-size: 1rem;
   }
   .primary-button {
-    font-size: 0.9rem;
+    font-size: 1rem;
   }
   .features {
     grid-template-columns: 1fr;
@@ -1005,9 +1184,10 @@ tbody .numeric {
     width: 1%;
   }
   table {
-    font-size: 0.77rem;
+    font-size: var(--font-support);
   }
   tbody th a {
+    padding: 0.4rem 0.6rem;
     overflow-wrap: anywhere;
   }
   .ranking-bottom {
@@ -1024,7 +1204,7 @@ tbody .numeric {
     min-height: 44px;
   }
   .result-note {
-    font-size: 0.68rem;
+    font-size: var(--font-caption);
     line-height: 1.5;
   }
   .empty-state {
@@ -1036,6 +1216,9 @@ tbody .numeric {
   }
 }
 @media (max-width: 360px) {
+  #search-form svg {
+    display: none;
+  }
   .site-header {
     flex-direction: column;
     gap: 0.75rem;
@@ -1058,6 +1241,12 @@ tbody .numeric {
     transition: none !important;
     /* biome-ignore lint/complexity/noImportantStyles: The user's motion preference overrides component rules. */
     animation: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: State changes keep their color but lose their movement. */
+    translate: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: State changes keep their color but lose their movement. */
+    scale: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: State changes keep their color but lose their movement. */
+    rotate: none !important;
   }
   ::view-transition-group(*) {
     /* biome-ignore lint/complexity/noImportantStyles: Cross-document transitions respect reduced motion too. */
@@ -1079,5 +1268,17 @@ tbody .numeric {
   input,
   button {
     border: 1px solid CanvasText;
+  }
+  /* Forced colors drop the gradients that draw these states. */
+  .site-footer a,
+  .text-link-label {
+    text-decoration: underline;
+  }
+  a:hover,
+  button:hover:not(:disabled),
+  .pagination a[aria-current],
+  .site-header nav a[aria-current],
+  .style-switch button[aria-pressed="true"] {
+    outline: 1px solid Highlight;
   }
 }
