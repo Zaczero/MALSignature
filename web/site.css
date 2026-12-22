@@ -33,7 +33,6 @@
   box-sizing: border-box;
 }
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: 2rem;
   scrollbar-gutter: stable;
 }
@@ -1310,9 +1309,6 @@ tbody tr:has(a:active):not(:target, .search-match) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   *,
   *::before,
   *::after {
