@@ -19,7 +19,6 @@ const signatures = new Signatures(
   state,
   new Images(join(stateDirectory, "images")),
 );
-// @ts-expect-error Bun's UnixServeOptions omits the runtime-supported idleTimeout.
 const server = Bun.serve({
   ...(process.env.HTTP_SOCKET
     ? { unix: process.env.HTTP_SOCKET }
