@@ -126,7 +126,7 @@ tbody tr,
   transition-duration: 0.2s;
   transition-timing-function: var(--ease-3);
   transition-property:
-    color, background-color, background-size, border-color, box-shadow,
+    color, background-color, background-size, border-color,
     text-decoration-color, opacity, filter, translate, scale;
 }
 :focus-visible {
@@ -968,9 +968,6 @@ tbody .numeric {
   }
   .brand:hover .brand-mark {
     border-color: #9cd5ff80;
-    box-shadow:
-      inset 0 1px #ffffff2b,
-      0 0 22px #9cd5ff33;
   }
   .site-header nav a:hover {
     color: #fff;
@@ -982,9 +979,6 @@ tbody .numeric {
   .primary-button:hover:not(:disabled) {
     color: #fff;
     border-color: #d5d1ff8c;
-    box-shadow:
-      inset 0 1px #ffffff38,
-      0 8px 28px #8d7de457;
     translate: 0 -1px;
   }
   .primary-button:hover:not(:disabled)::before {
