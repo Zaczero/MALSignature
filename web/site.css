@@ -99,6 +99,17 @@ button:disabled {
   cursor: wait;
   opacity: 0.7;
 }
+/* Controls aren't text to select; usernames, prose links and embed code stay selectable. */
+button,
+label,
+.brand,
+.site-header nav,
+.primary-button,
+.text-link,
+.pagination {
+  -webkit-user-select: none;
+  user-select: none;
+}
 a,
 button,
 input,
