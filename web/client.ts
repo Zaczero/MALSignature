@@ -224,6 +224,16 @@ document.addEventListener("submit", (event) => {
   }
 });
 
+function clearError(form: HTMLFormElement) {
+  form.querySelector(".form-error")?.replaceChildren();
+  form.querySelector("[aria-invalid]")?.removeAttribute("aria-invalid");
+}
+// An error describes the submitted name, so it goes as soon as the name changes.
+document.addEventListener("input", (event) => {
+  const { form } = event.target as HTMLInputElement;
+  if (form) clearError(form);
+});
+
 async function generate(form: HTMLFormElement) {
   const button = form.querySelector<HTMLButtonElement>(
     'button[type="submit"]',
@@ -231,8 +241,7 @@ async function generate(form: HTMLFormElement) {
   const label = button.querySelector("span")!;
   const input = form.querySelector<HTMLInputElement>("#username")!;
   const errorBox = form.querySelector<HTMLElement>("#form-error")!;
-  errorBox.textContent = "";
-  input.removeAttribute("aria-invalid");
+  clearError(form);
   button.disabled = true;
   label.textContent = "Making it yours…";
   form.setAttribute("aria-busy", "true");
@@ -409,20 +418,22 @@ async function currentRankingIndex() {
 async function search(form: HTMLFormElement) {
   const input = form.querySelector<HTMLInputElement>("input")!;
   const query = input.value.trim().toLowerCase();
-  const message = document.querySelector("#search-message")!;
-  const explain = (text: string) => {
-    message.textContent = text;
-    announce(text);
+  const errorBox = document.querySelector("#search-message")!;
+  const explain = (text: string, invalid: boolean) => {
+    // Editing the name withdraws the question, so a late answer no longer applies.
+    if (input.value.trim().toLowerCase() !== query) return;
+    errorBox.textContent = text;
+    if (invalid) input.setAttribute("aria-invalid", "true");
   };
+  clearError(form);
   if (!query) {
     input.focus();
     return;
   }
-  // No longer than the summary they replace, so the search field stays put.
   const notFound = "Not ranked yet. New signatures appear daily.";
   const unavailable = "Couldn’t load the ranking. Please try again.";
   if (!/^[a-z0-9_-]{1,32}$/.test(query)) {
-    explain(notFound);
+    explain(notFound, true);
     return;
   }
   form.setAttribute("aria-busy", "true");
@@ -444,11 +455,11 @@ async function search(form: HTMLFormElement) {
       if (!form.isConnected) return;
     }
     if (found === null) {
-      explain(unavailable);
+      explain(unavailable, false);
       return;
     }
     if (found === undefined) {
-      explain(notFound);
+      explain(notFound, true);
       return;
     }
     const { username, rank, page } = found;
@@ -456,7 +467,7 @@ async function search(form: HTMLFormElement) {
     await navigate(`${path}#user-${encodeURIComponent(query)}`);
     announce(`Found ${username} at rank ${rank}.`);
   } catch (error) {
-    explain(unavailable);
+    explain(unavailable, false);
     monitoring?.reportError(error);
   } finally {
     form.removeAttribute("aria-busy");

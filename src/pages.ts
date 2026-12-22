@@ -169,8 +169,8 @@ export function rankingPage(ranking: Ranking, page: number, ga = "") {
     `
 <section class="page-heading ranking-heading"><p class="eyebrow">A LITTLE FRIENDLY COMPETITION</p><h1>Popular <span class="gradient-text">signatures.</span></h1></section>
 <section class="glass ranking-panel" aria-labelledby="ranking-heading">
-  <div class="ranking-top"><div><h2 id="ranking-heading" class="sr-only">Most popular signatures</h2><p class="search-message" id="search-message"></p><p class="ranking-summary"><strong>${total.toLocaleString("en")}</strong> signatures · Updated <time datetime="${date.toISOString()}">${dateLabel}</time></p></div>
-  <form id="search-form" role="search"><label class="sr-only" for="ranking-search">Find a MyAnimeList username in the ranking</label><input id="ranking-search" name="q" placeholder="Find your username" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="secondary-button" type="submit">Find ${icon("arrow")}</button></form></div>
+  <div class="ranking-top"><div><h2 id="ranking-heading" class="sr-only">Most popular signatures</h2><p><strong>${total.toLocaleString("en")}</strong> signatures · Updated <time datetime="${date.toISOString()}">${dateLabel}</time></p></div>
+  <form id="search-form" role="search"><label class="sr-only" for="ranking-search">Find a MyAnimeList username in the ranking</label><input id="ranking-search" name="q" placeholder="Find your username" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="search-message"><button class="secondary-button" type="submit">Find ${icon("arrow")}</button><p id="search-message" class="form-error" role="alert"></p></form></div>
   <div class="table-scroll"><table><caption class="sr-only">Most popular signatures over the last 30 days, page ${page} of ${pages}.</caption><thead><tr><th scope="col">Rank</th><th scope="col">MyAnimeList user</th><th scope="col" class="numeric">Popularity</th></tr></thead><tbody>
   ${
     rows.length

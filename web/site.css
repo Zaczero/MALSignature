@@ -376,6 +376,9 @@ input:focus {
 input[aria-invalid="true"] {
   border-color: var(--danger);
 }
+input[aria-invalid="true"]:focus-visible {
+  outline-color: var(--danger);
+}
 input::placeholder {
   color: #9ba4c1;
   opacity: 1;
@@ -775,6 +778,7 @@ form[aria-busy="true"] button svg {
   font-size: var(--font-support);
 }
 #search-form {
+  position: relative;
   display: flex;
   flex: 0 1 22rem;
   flex-wrap: wrap;
@@ -784,13 +788,36 @@ form[aria-busy="true"] button svg {
   flex: 1 1 11rem;
   font-size: var(--font-body);
 }
-.ranking-top .search-message {
-  color: #c9ccf0;
+/* Hangs from the field over the table, so an error moves nothing. */
+#search-message {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 0.65rem);
+  left: 0;
+  max-width: 100%;
+  text-wrap: pretty;
 }
-/* The answer takes the summary's place instead of pushing the table down. */
-.search-message:empty,
-.search-message:not(:empty) + .ranking-summary {
-  display: none;
+#search-message:not(:empty) {
+  padding: 0.5rem 0.8rem;
+  color: var(--danger);
+  background: #37233d;
+  border: 1px solid #ffbac580;
+  border-radius: 9px;
+  box-shadow: 0 8px 24px #05071699;
+  font-weight: var(--weight-medium);
+  line-height: 1.4;
+}
+#search-message:not(:empty)::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 1.25rem;
+  width: 10px;
+  height: 10px;
+  rotate: 45deg;
+  background: inherit;
+  border: inherit;
+  border-width: 1px 0 0 1px;
 }
 table {
   border-collapse: collapse;
