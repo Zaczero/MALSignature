@@ -40,6 +40,10 @@ export const staticHeaderRules: Record<string, Record<string, string>> = {
   "/ranking/search/*": { ...immutable, "X-Robots-Tag": "noindex" },
 };
 
+/**
+ * Name each asset: Cloudflare also applies matching rules to 404 responses, so
+ * `/assets/*` would let browsers keep a missing asset for a year.
+ */
 export function renderHeadersFile(assetFiles: readonly string[]): string {
   const rules: [string, Record<string, string>][] = [
     ...Object.entries(staticHeaderRules),

@@ -8,7 +8,7 @@ import {
   stat,
   symlink,
 } from "node:fs/promises";
-import { basename, join, resolve } from "node:path";
+import { basename, join, relative, resolve } from "node:path";
 import {
   origin,
   pageSize,
@@ -20,6 +20,37 @@ import { rankingSearchIndexes } from "../src/ranking-search";
 import { State } from "../src/state";
 import { renderHeadersFile } from "../src/static";
 import { buildAssets } from "./assets";
+
+const retentionMs = 3 * 86_400_000;
+
+/**
+ * Carry assets and search indexes over from the preceding publication, because
+ * cached pages and open tabs can still reference them. Age is judged per file:
+ * copying resets directory times, so a directory would never expire.
+ */
+export async function retainRecentFiles(
+  previous: string,
+  staging: string,
+  now = Date.now(),
+) {
+  for (const directory of ["assets", "ranking/search"]) {
+    const entries = await readdir(join(previous, directory), {
+      recursive: true,
+      withFileTypes: true,
+    }).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== "ENOENT") throw error;
+      return [];
+    });
+    for (const entry of entries) {
+      if (!entry.isFile()) continue;
+      const source = join(entry.parentPath, entry.name);
+      if (now - (await stat(source)).mtimeMs >= retentionMs) continue;
+      const destination = join(staging, relative(previous, source));
+      if (await Bun.file(destination).exists()) continue;
+      await cp(source, destination, { preserveTimestamps: true });
+    }
+  }
+}
 
 export async function build() {
   const state = new State(stateDirectory);
@@ -148,30 +179,7 @@ export async function build() {
         )
         .join("")}</urlset>`,
     );
-    // Cached pages and open tabs can still reference the preceding publication.
-    for (const directory of ["assets", "ranking/search"]) {
-      const previousDirectory = join(publicDirectory, directory);
-      for (const file of await readdir(previousDirectory).catch(
-        () => [] as string[],
-      )) {
-        const source = join(previousDirectory, file);
-        const destination = join(staging, directory, file);
-        if (
-          await stat(destination).catch((error: NodeJS.ErrnoException) => {
-            if (error.code !== "ENOENT") throw error;
-            return null;
-          })
-        )
-          continue;
-        const info = await stat(source);
-        if (Date.now() - info.mtimeMs < 259_200_000) {
-          await cp(source, destination, {
-            recursive: true,
-            preserveTimestamps: true,
-          });
-        }
-      }
-    }
+    await retainRecentFiles(publicDirectory, staging);
     const emittedAssets = (await readdir(join(staging, "assets"))).filter(
       (file) => !file.endsWith(".map"),
     );
