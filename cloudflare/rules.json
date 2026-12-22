@@ -67,7 +67,7 @@
         "products": ["bic", "hot", "securityLevel", "uaBlock"],
         "phases": ["http_request_sbfm", "http_request_firewall_managed"]
       },
-      "logging": { "enabled": true }
+      "logging": { "enabled": false }
     }
   ],
   "http_ratelimit": [

@@ -94,7 +94,7 @@ export function createHandler(
           },
         });
       if (url.pathname === "/index.php" && !url.search) {
-        return permanentRedirect(new URL("/", url));
+        return permanentRedirect(new URL("/", expectedOrigin ?? url));
       }
       const legacyPage =
         url.pathname === "/" &&
@@ -103,7 +103,7 @@ export function createHandler(
         return permanentRedirect(
           new URL(
             legacyPage[1] === "ranking" ? "/ranking/" : "/signature/",
-            url,
+            expectedOrigin ?? url,
           ),
         );
       }

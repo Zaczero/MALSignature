@@ -124,13 +124,16 @@ test("Static pages and versioned assets carry the hosting header policy", async 
   for (const path of [
     "/assets/client.example.js",
     "/assets/background.abcd.webp",
-    "/ranking/search/abcd/za.json",
   ]) {
     const asset = await app.handler(new Request(`http://localhost${path}`));
     expect(asset.headers.get("Cache-Control")).toBe(
       "public, max-age=31536000, immutable",
     );
   }
+  const searchIndex = await app.handler(
+    new Request("http://localhost/ranking/search/abcd/za.json"),
+  );
+  expect(searchIndex.headers.get("Cache-Control")).toBe("public, max-age=300");
   const preview = await app.handler(
     new Request("http://localhost/signature/?username=Example_User"),
   );
@@ -155,6 +158,10 @@ test("Static pages and versioned assets carry the hosting header policy", async 
 
   const headersFile = renderHeadersFile(["site.def.css", "client.abc.js"]);
   expect(headersFile).not.toContain("/assets/*");
+  // Wildcard rules also apply to 404 responses.
+  expect(headersFile).not.toMatch(
+    /\*\n(?: {2}.*\n)* {2}Cache-Control:.*immutable/,
+  );
   expect(headersFile).toContain(
     "/assets/client.abc.js\n  Cache-Control: public, max-age=31536000, immutable",
   );
@@ -242,6 +249,27 @@ test("Generation behind an HTTP proxy validates the configured public HTTPS orig
     expect(response.headers.get("Cache-Control")).toBe("no-store");
   }
 });
+
+test.each([
+  ["/index.php", "/"],
+  ["/?ranking", "/ranking/"],
+])(
+  "Legacy page %s behind an HTTP proxy redirects to the public HTTPS origin",
+  async (path, destination) => {
+    const app = await application();
+    const handler = createHandler(
+      new Signatures(app.state, app.images),
+      join(app.directory, "site"),
+      "https://malsignature.com",
+    );
+    const response = await handler(
+      new Request(`http://malsignature.com${path}`),
+    );
+    expect(response.headers.get("Location")).toBe(
+      `https://malsignature.com${destination}`,
+    );
+  },
+);
 
 test.each(["_headers", "_redirects"])(
   "Hosting metadata %s is not a public asset",

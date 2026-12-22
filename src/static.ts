@@ -37,7 +37,11 @@ export const staticHeaderRules: Record<string, Record<string, string>> = {
     "No-Vary-Search": "params",
     "X-Robots-Tag": "noindex",
   },
-  "/ranking/search/*": { ...immutable, "X-Robots-Tag": "noindex" },
+  // This rule also covers 404s, so a miss during a publish must expire soon.
+  "/ranking/search/*": {
+    "Cache-Control": "public, max-age=300",
+    "X-Robots-Tag": "noindex",
+  },
 };
 
 /**
