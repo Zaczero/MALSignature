@@ -379,6 +379,33 @@ document.addEventListener("click", async (click) => {
   }
 });
 
+/** Find a username in one search index: undefined when absent, null when the connection fails. */
+async function findRanked(directory: string, query: string) {
+  const index = await load(
+    `${directory}${encodeURIComponent(query.slice(0, 2))}.json`,
+  );
+  if (!index) return null;
+  if (index.response.status === 404) return undefined;
+  if (!index.response.ok) throw new Error("Ranking unavailable");
+  const data: RankingSearchIndex = JSON.parse(index.body);
+  const entry = data.entries.find(
+    ([username]) => username.toLowerCase() === query,
+  );
+  if (!entry) return undefined;
+  const [username, rank] = entry;
+  return { username, rank, page: Math.ceil(rank / data.pageSize) };
+}
+
+/** Read which search index the site uses now, or null when the connection fails. */
+async function currentRankingIndex() {
+  const page = await load("/ranking/", { cache: "no-cache" });
+  if (!page) return null;
+  if (!page.response.ok) throw new Error("Ranking unavailable");
+  return new DOMParser()
+    .parseFromString(page.body, "text/html")
+    .querySelector<HTMLMetaElement>('meta[name="ranking-index"]')!.content;
+}
+
 async function search(form: HTMLFormElement) {
   const input = form.querySelector<HTMLInputElement>("input")!;
   const query = input.value.trim().toLowerCase();
@@ -401,32 +428,30 @@ async function search(form: HTMLFormElement) {
   form.setAttribute("aria-busy", "true");
   announce("Finding your place…");
   try {
-    const directory = document.querySelector<HTMLMetaElement>(
+    const known = document.querySelector<HTMLMetaElement>(
       'meta[name="ranking-index"]',
-    )!.content;
-    const index = await load(
-      `${directory}${encodeURIComponent(query.slice(0, 2))}.json`,
-    );
+    )!;
+    let found = await findRanked(known.content, query);
     if (!form.isConnected) return;
-    if (!index) {
+    if (found === undefined) {
+      // An open tab can outlive its index, which is replaced daily and later deleted.
+      const current = await currentRankingIndex();
+      if (current === null) found = null;
+      else if (current !== known.content) {
+        known.content = current;
+        found = await findRanked(current, query);
+      }
+      if (!form.isConnected) return;
+    }
+    if (found === null) {
       explain(unavailable);
       return;
     }
-    if (index.response.status === 404) {
+    if (found === undefined) {
       explain(notFound);
       return;
     }
-    if (!index.response.ok) throw new Error("Ranking unavailable");
-    const data: RankingSearchIndex = JSON.parse(index.body);
-    const entry = data.entries.find(
-      ([username]) => username.toLowerCase() === query,
-    );
-    if (!entry) {
-      explain(notFound);
-      return;
-    }
-    const [username, rank] = entry;
-    const page = Math.ceil(rank / data.pageSize);
+    const { username, rank, page } = found;
     const path = page === 1 ? "/ranking/" : `/ranking/page/${page}/`;
     await navigate(`${path}#user-${encodeURIComponent(query)}`);
     announce(`Found ${username} at rank ${rank}.`);
