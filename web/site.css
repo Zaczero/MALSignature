@@ -380,11 +380,25 @@ input::placeholder {
   color: #9ba4c1;
   opacity: 1;
 }
-.field-help {
-  color: var(--subtle);
+/* An error takes the help text's place. Two lines are reserved so it moves nothing. */
+.field-note {
+  display: grid;
+  min-height: 3em;
+  margin: 0.6rem 0 0.75rem;
   font-size: var(--font-caption);
   line-height: 1.5;
-  margin: 0.6rem 0 1.25rem;
+}
+.field-note > p {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+.field-help:has(+ .form-error:not(:empty)) {
+  visibility: hidden;
+}
+.field-help {
+  color: var(--subtle);
 }
 .primary-button {
   position: relative;
@@ -415,7 +429,7 @@ input::placeholder {
   background: linear-gradient(110deg, #8069d8, #5f6dc4);
   opacity: 0;
 }
-form[aria-busy="true"] .primary-button svg {
+form[aria-busy="true"] button svg {
   animation: working 0.9s var(--ease-3) infinite alternate;
 }
 @keyframes working {
@@ -431,13 +445,7 @@ form[aria-busy="true"] .primary-button svg {
   justify-content: space-between;
 }
 .form-error {
-  margin: 0.8rem 0 0;
   color: var(--danger);
-  font-size: var(--font-support);
-  line-height: 1.6;
-}
-.form-error:empty {
-  margin: 0;
 }
 .preview-pane {
   padding: 2.5rem;
@@ -575,10 +583,18 @@ form[aria-busy="true"] .primary-button svg {
   font-size: var(--font-body);
   text-decoration: none;
   color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
 }
 .text-link-arrow,
 .page-arrow {
-  display: inline-block;
+  display: grid;
+}
+.text-link-arrow svg,
+.page-arrow svg {
+  width: 1.15em;
+  height: 1.15em;
 }
 .style-switch {
   display: grid;
@@ -618,11 +634,21 @@ form[aria-busy="true"] .primary-button svg {
   color: #fff;
 }
 .result-preview {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
   min-height: 175px;
   padding: 1.7rem 0 0.5rem;
+}
+.result-preview > * {
+  grid-area: 1 / 1;
+}
+/* Holds the normal size's space, so switching to compact moves nothing below. */
+.result-preview::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: min(100%, 400px);
+  aspect-ratio: 400 / 135;
 }
 .result-preview img {
   max-width: 100%;
@@ -641,6 +667,7 @@ form[aria-busy="true"] .primary-button svg {
   color: var(--subtle);
   font-size: var(--font-caption);
   text-align: center;
+  min-height: 1lh;
   margin: 0 0 2rem;
 }
 .embed-field {
@@ -687,9 +714,29 @@ form[aria-busy="true"] .primary-button svg {
   border-color: #8fdcb566;
   background-color: #6fcf9c1f;
 }
+.copy-button {
+  flex-shrink: 0;
+  display: inline-grid;
+  grid-template-columns: 1fr auto auto 1fr;
+  align-content: center;
+  gap: 0;
+}
 .copy-button svg {
+  grid-area: 1 / 2;
   width: 16px;
   height: 16px;
+}
+.copy-button span {
+  grid-area: 1 / 3;
+  margin-left: 0.5rem;
+}
+/* Reserves the width of the longer label, so confirming a copy moves nothing. */
+.copy-button::after {
+  content: "Copied";
+  grid-area: 2 / 1 / auto / -1;
+  height: 0;
+  padding-left: calc(16px + 0.5rem);
+  visibility: hidden;
 }
 .result-note {
   display: flex;
@@ -737,12 +784,12 @@ form[aria-busy="true"] .primary-button svg {
   flex: 1 1 11rem;
   font-size: var(--font-body);
 }
-.search-message {
+.ranking-top .search-message {
   color: #c9ccf0;
-  margin: 0 2rem 1rem;
-  font-size: var(--font-support);
 }
-.search-message:empty {
+/* The answer takes the summary's place instead of pushing the table down. */
+.search-message:empty,
+.search-message:not(:empty) + .ranking-summary {
   display: none;
 }
 table {
@@ -1173,9 +1220,9 @@ tbody tr:has(a:active):not(:target, .search-match) {
   .copy-button {
     padding: 0.7rem;
     min-width: 44px;
-    flex-shrink: 0;
   }
-  .copy-button span {
+  .copy-button span,
+  .copy-button::after {
     display: none;
   }
   .ranking-top {

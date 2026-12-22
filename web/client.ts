@@ -304,8 +304,10 @@ function initializeResult() {
   image.height = height;
   image.alt = `${username}’s ${style === "small" ? "compact" : "normal"} MyAnimeList signature`;
   image.addEventListener("error", () => {
-    preview.textContent =
+    const note = document.createElement("p");
+    note.textContent =
       "The signature isn’t available yet. Go back to the generator and try again.";
+    preview.replaceChildren(note);
   });
   preview.replaceChildren(image);
   const strong = (text: string) => {
@@ -381,18 +383,23 @@ async function search(form: HTMLFormElement) {
   const input = form.querySelector<HTMLInputElement>("input")!;
   const query = input.value.trim().toLowerCase();
   const message = document.querySelector("#search-message")!;
+  const explain = (text: string) => {
+    message.textContent = text;
+    announce(text);
+  };
   if (!query) {
     input.focus();
     return;
   }
-  const notFound =
-    "That username isn’t in this snapshot. New signatures appear with the next daily update.";
+  // No longer than the summary they replace, so the search field stays put.
+  const notFound = "Not ranked yet. New signatures appear daily.";
+  const unavailable = "Couldn’t load the ranking. Please try again.";
   if (!/^[a-z0-9_-]{1,32}$/.test(query)) {
-    message.textContent = notFound;
+    explain(notFound);
     return;
   }
-  const unavailable = "The ranking could not be loaded. Please try again.";
-  message.textContent = "Finding your place…";
+  form.setAttribute("aria-busy", "true");
+  announce("Finding your place…");
   try {
     const directory = document.querySelector<HTMLMetaElement>(
       'meta[name="ranking-index"]',
@@ -402,11 +409,11 @@ async function search(form: HTMLFormElement) {
     );
     if (!form.isConnected) return;
     if (!index) {
-      message.textContent = unavailable;
+      explain(unavailable);
       return;
     }
     if (index.response.status === 404) {
-      message.textContent = notFound;
+      explain(notFound);
       return;
     }
     if (!index.response.ok) throw new Error("Ranking unavailable");
@@ -415,7 +422,7 @@ async function search(form: HTMLFormElement) {
       ([username]) => username.toLowerCase() === query,
     );
     if (!entry) {
-      message.textContent = notFound;
+      explain(notFound);
       return;
     }
     const [username, rank] = entry;
@@ -424,8 +431,10 @@ async function search(form: HTMLFormElement) {
     await navigate(`${path}#user-${encodeURIComponent(query)}`);
     announce(`Found ${username} at rank ${rank}.`);
   } catch (error) {
-    message.textContent = unavailable;
+    explain(unavailable);
     monitoring?.reportError(error);
+  } finally {
+    form.removeAttribute("aria-busy");
   }
 }
 

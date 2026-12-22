@@ -2,9 +2,10 @@ import { origin, pageSize } from "./config";
 import type { Ranking } from "./state";
 
 const { escapeHTML } = Bun;
-export const icon = (name: "arrow" | "copy" | "spark" | "check") => {
+export const icon = (name: "arrow" | "back" | "copy" | "spark" | "check") => {
   const shapes = {
     arrow: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+    back: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
     copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
     spark:
       '<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/>',
@@ -72,9 +73,11 @@ export function home(ga = "") {
     <form id="generate-form" action="/api/generate" method="post">
       <label for="username">MyAnimeList username</label>
       <input id="username" name="username" placeholder="e.g. Zaczer_o" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="32" pattern="[A-Za-z0-9_-]+" aria-describedby="username-help form-error">
-      <p id="username-help" class="field-help">Just your username. We’ll take care of the rest.</p>
+      <div class="field-note">
+        <p id="username-help" class="field-help">Just your username. We’ll take care of the rest.</p>
+        <p id="form-error" class="form-error" role="alert"></p>
+      </div>
       <button class="primary-button" type="submit"><span>Generate my signature</span>${icon("arrow")}</button>
-      <p id="form-error" class="form-error" role="alert"></p>
     </form>
     <noscript><p>JavaScript is needed for the interactive preview. You can still submit the form and open the image links returned by the generator.</p></noscript>
   </div>
@@ -104,7 +107,7 @@ export function result(ga = "") {
     `
 <section class="page-heading"><p class="eyebrow">READY WHEN YOU ARE</p><h1>Your little <span class="gradient-text">anime story.</span></h1><p id="result-description">Choose a style, copy your code, and make yourself at home.</p></section>
 <section class="glass result-panel" aria-label="Your signature">
-  <div class="result-top"><a href="/" class="text-link"><span class="text-link-arrow" aria-hidden="true">←</span> <span class="text-link-label">Create another</span></a><div class="style-switch" role="group" aria-label="Signature size"><button type="button" data-style="normal" aria-pressed="true">Normal</button><button type="button" data-style="small" aria-pressed="false">Compact</button></div></div>
+  <div class="result-top"><a href="/" class="text-link"><span class="text-link-arrow">${icon("back")}</span><span class="text-link-label">Create another</span></a><div class="style-switch" role="group" aria-label="Signature size"><button type="button" data-style="normal" aria-pressed="true">Normal</button><button type="button" data-style="small" aria-pressed="false">Compact</button></div></div>
   <div class="result-preview" id="result-preview"><p>Enter your username on the <a href="/">generator</a> to see your signature.</p></div>
   <p class="result-size" id="result-size"></p>
   <div class="embed-fields">
@@ -166,9 +169,8 @@ export function rankingPage(ranking: Ranking, page: number, ga = "") {
     `
 <section class="page-heading ranking-heading"><p class="eyebrow">A LITTLE FRIENDLY COMPETITION</p><h1>Popular <span class="gradient-text">signatures.</span></h1></section>
 <section class="glass ranking-panel" aria-labelledby="ranking-heading">
-  <div class="ranking-top"><div><h2 id="ranking-heading" class="sr-only">Most popular signatures</h2><p><strong>${total.toLocaleString("en")}</strong> signatures · Updated <time datetime="${date.toISOString()}">${dateLabel}</time></p></div>
+  <div class="ranking-top"><div><h2 id="ranking-heading" class="sr-only">Most popular signatures</h2><p class="search-message" id="search-message"></p><p class="ranking-summary"><strong>${total.toLocaleString("en")}</strong> signatures · Updated <time datetime="${date.toISOString()}">${dateLabel}</time></p></div>
   <form id="search-form" role="search"><label class="sr-only" for="ranking-search">Find a MyAnimeList username in the ranking</label><input id="ranking-search" name="q" placeholder="Find your username" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="secondary-button" type="submit">Find ${icon("arrow")}</button></form></div>
-  <p class="search-message" id="search-message" role="status"></p>
   <div class="table-scroll"><table><caption class="sr-only">Most popular signatures over the last 30 days, page ${page} of ${pages}.</caption><thead><tr><th scope="col">Rank</th><th scope="col">MyAnimeList user</th><th scope="col" class="numeric">Popularity</th></tr></thead><tbody>
   ${
     rows.length
@@ -181,7 +183,7 @@ export function rankingPage(ranking: Ranking, page: number, ga = "") {
       : '<tr><td colspan="3">The first ranking snapshot is on its way.</td></tr>'
   }
   </tbody></table></div>
-  <div class="ranking-bottom"><p>Last 30 days · Updated daily.</p><nav class="pagination" aria-label="Leaderboard pages">${page > 1 ? `<a href="${url(page - 1)}" ${page > 2 ? 'rel="nofollow"' : ""} aria-label="Previous page"><span class="page-arrow page-arrow-back">←</span></a>` : ""}${navigation}${page < pages ? `<a href="${url(page + 1)}" rel="nofollow" aria-label="Next page"><span class="page-arrow">→</span></a>` : ""}</nav></div>
+  <div class="ranking-bottom"><p>Last 30 days · Updated daily.</p><nav class="pagination" aria-label="Leaderboard pages">${page > 1 ? `<a href="${url(page - 1)}" ${page > 2 ? 'rel="nofollow"' : ""} aria-label="Previous page"><span class="page-arrow page-arrow-back">${icon("back")}</span></a>` : ""}${navigation}${page < pages ? `<a href="${url(page + 1)}" rel="nofollow" aria-label="Next page"><span class="page-arrow">${icon("arrow")}</span></a>` : ""}</nav></div>
 </section>`,
     { ga, noindex: page > 1 },
   );
