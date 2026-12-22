@@ -73,8 +73,7 @@ async function imageBytes(
     const cached = Bun.file(path);
     if ((await cached.exists()) && Date.now() - cached.lastModified < ttl)
       return cached.bytes();
-    const response = await fetchMyAnimeList(parsed, "image");
-    const bytes = new Uint8Array(await response.arrayBuffer());
+    const bytes = await fetchMyAnimeList(parsed, "image");
     await mkdir(directory, { recursive: true });
     const temporary = `${path}.${crypto.randomUUID()}.tmp`;
     try {

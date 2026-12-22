@@ -108,17 +108,18 @@ export async function parseProfile(
 }
 
 export async function fetchProfile(username: string): Promise<Profile> {
-  const response = await fetchMyAnimeList(
+  const page = await fetchMyAnimeList(
     `https://myanimelist.net/profile/${encodeURIComponent(username)}`,
     "profile",
   );
-  return parseProfile(response, username);
+  return parseProfile(new Response(page), username);
 }
 
+/** Download a complete MyAnimeList resource; every upstream failure is a ProfileError. */
 export async function fetchMyAnimeList(
   url: string | URL,
   resource: "profile" | "image",
-): Promise<Response> {
+): Promise<Uint8Array<ArrayBuffer>> {
   let response: Response;
   try {
     response = await fetch(url, {
@@ -153,5 +154,13 @@ export async function fetchMyAnimeList(
       retryAfter,
     );
   }
-  return response;
+  try {
+    return await response.bytes();
+  } catch {
+    // MyAnimeList did answer, so avoid the 503 that pauses refreshes for every profile.
+    throw new ProfileError(
+      "MyAnimeList stopped responding partway through. Please try again later.",
+      502,
+    );
+  }
 }

@@ -1,5 +1,14 @@
 import { expect, test } from "bun:test";
-import { ProfileError, parseProfile, usernameInput } from "../src/profile";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  fetchMyAnimeList,
+  ProfileError,
+  parseProfile,
+  usernameInput,
+} from "../src/profile";
+import { State } from "../src/state";
 
 const html = `<!doctype html><title>Example_User&#039;s Profile - MyAnimeList.net</title>
 <div class="user-image"><img data-src="https://cdn.myanimelist.net/images/userimages/42.jpg"></div>
@@ -62,4 +71,33 @@ test.each([
   "user?other=true",
 ])("Reject invalid username %s", (value) => {
   expect(() => usernameInput(value)).toThrow(ProfileError);
+});
+
+test("A download cut off partway defers only the profile that needed it", async () => {
+  const server = Bun.listen({
+    hostname: "127.0.0.1",
+    port: 0,
+    socket: {
+      data(socket) {
+        socket.end("HTTP/1.1 200 OK\r\nContent-Length: 1000\r\n\r\npartial");
+      },
+    },
+  });
+  const directory = await mkdtemp(join(tmpdir(), "malsignature-"));
+  const state = new State(directory);
+  try {
+    const error = await fetchMyAnimeList(
+      `http://127.0.0.1:${server.port}/cover.jpg`,
+      "image",
+    ).catch((reason) => reason);
+    expect(error).toBeInstanceOf(ProfileError);
+    expect(error.status).toBe(502);
+    state.defer("interrupted", error);
+    expect(state.retry("interrupted")).not.toBeNull();
+    expect(state.retry("someone_else")).toBeNull();
+  } finally {
+    state.close();
+    server.stop(true);
+    await rm(directory, { recursive: true, force: true });
+  }
 });

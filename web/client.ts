@@ -54,6 +54,19 @@ if (measurementId && location.hostname === "malsignature.com") {
   pageView();
 }
 
+/**
+ * Read a complete response, or null when the connection fails, times out or is aborted.
+ * Those come from the visitor's network: explain them rather than report them as defects.
+ */
+async function load(url: string, init?: RequestInit) {
+  try {
+    const response = await fetch(url, init);
+    return { response, body: await response.text() };
+  } catch {
+    return null;
+  }
+}
+
 let navigation: AbortController | undefined;
 history.scrollRestoration = "manual";
 document.addEventListener("scrollend", () => {
@@ -69,19 +82,19 @@ async function navigate(href: string, push = true) {
     const targetUrl = new URL(href, location.href);
     const fetchUrl =
       targetUrl.pathname === "/signature/" ? targetUrl.pathname : href;
-    const response = await fetch(fetchUrl, { signal: controller.signal });
+    const page = await load(fetchUrl, { signal: controller.signal });
+    if (controller.signal.aborted) return;
     if (
-      !response.ok ||
-      !response.headers.get("content-type")?.includes("text/html")
+      !page?.response.ok ||
+      !page.response.headers.get("content-type")?.includes("text/html")
     ) {
       location.assign(href);
       return;
     }
     const documentNext = new DOMParser().parseFromString(
-      await response.text(),
+      page.body,
       "text/html",
     );
-    if (controller.signal.aborted) return;
     const nextMain = documentNext.querySelector("main");
     if (!nextMain) {
       location.assign(href);
@@ -159,7 +172,6 @@ async function navigate(href: string, push = true) {
     pageView();
   } catch (error) {
     if (controller.signal.aborted) return;
-    if (error instanceof DOMException && error.name === "AbortError") return;
     monitoring?.reportError(error);
     location.assign(href);
   }
@@ -169,8 +181,8 @@ window.addEventListener("popstate", () => {
   void navigate(location.href, false);
 });
 document.addEventListener("click", (event) => {
-  const target = event.target as Element;
-  const anchor = target.closest<HTMLAnchorElement>("a[href]");
+  if (!(event.target instanceof Element)) return;
+  const anchor = event.target.closest<HTMLAnchorElement>("a[href]");
   if (
     !anchor ||
     anchor.target ||
@@ -226,25 +238,37 @@ async function generate(form: HTMLFormElement) {
   form.setAttribute("aria-busy", "true");
   announce("Fetching your profile and making both signatures.");
   try {
-    const response = await fetch("/api/generate", {
+    const reply = await load("/api/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username: input.value.trim() }),
       signal: AbortSignal.timeout(60_000),
     });
-    const data = (await response.json()) as {
-      username?: string;
-      error?: string;
-    };
+    if (!reply) {
+      errorBox.textContent =
+        "The connection was interrupted. Please try again.";
+      return;
+    }
+    const { response, body } = reply;
+    // Cloudflare answers rate limits and origin restarts with its own HTML pages.
+    const data: { username?: string; error?: string } = response.headers
+      .get("content-type")
+      ?.includes("application/json")
+      ? JSON.parse(body)
+      : {};
     if (!response.ok || !data.username) {
       errorBox.textContent =
-        data.error || "We couldn’t make your signature. Please try again.";
+        data.error ||
+        (response.status === 429
+          ? "That’s a lot of tries at once. Please wait a few seconds and try again."
+          : "MALSignature is briefly unavailable. Please try again in a moment.");
       const retryAfter = Number(response.headers.get("Retry-After"));
       if (retryAfter > 0) {
         const retryTime = new Date(Date.now() + retryAfter * 1000);
         errorBox.textContent += ` Next check: ${retryTime.toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}.`;
       }
-      input.setAttribute("aria-invalid", "true");
+      if ([400, 404, 410, 422].includes(response.status))
+        input.setAttribute("aria-invalid", "true");
       return;
     }
     event("signature_generated");
@@ -253,7 +277,7 @@ async function generate(form: HTMLFormElement) {
         `/signature/?username=${encodeURIComponent(data.username)}&style=normal`,
       );
   } catch (error) {
-    errorBox.textContent = "The connection was interrupted. Please try again.";
+    errorBox.textContent = "We couldn’t make your signature. Please try again.";
     monitoring?.reportError(error);
   } finally {
     button.disabled = false;
@@ -303,7 +327,8 @@ function initializeResult() {
 }
 
 document.addEventListener("click", async (click) => {
-  const target = click.target as Element;
+  const target = click.target;
+  if (!(target instanceof Element)) return;
   const style = target.closest<HTMLButtonElement>("[data-style]");
   if (style && style.getAttribute("aria-pressed") !== "true") {
     const url = new URL(location.href);
@@ -352,22 +377,26 @@ async function search(form: HTMLFormElement) {
     message.textContent = notFound;
     return;
   }
+  const unavailable = "The ranking could not be loaded. Please try again.";
   message.textContent = "Finding your place…";
   try {
     const directory = document.querySelector<HTMLMetaElement>(
       'meta[name="ranking-index"]',
     )!.content;
-    const response = await fetch(
+    const index = await load(
       `${directory}${encodeURIComponent(query.slice(0, 2))}.json`,
     );
     if (!form.isConnected) return;
-    if (response.status === 404) {
+    if (!index) {
+      message.textContent = unavailable;
+      return;
+    }
+    if (index.response.status === 404) {
       message.textContent = notFound;
       return;
     }
-    if (!response.ok) throw new Error("Ranking unavailable");
-    const data = (await response.json()) as RankingSearchIndex;
-    if (!form.isConnected) return;
+    if (!index.response.ok) throw new Error("Ranking unavailable");
+    const data: RankingSearchIndex = JSON.parse(index.body);
     const entry = data.entries.find(
       ([username]) => username.toLowerCase() === query,
     );
@@ -381,7 +410,7 @@ async function search(form: HTMLFormElement) {
     await navigate(`${path}#user-${encodeURIComponent(query)}`);
     announce(`Found ${username} at rank ${rank}.`);
   } catch (error) {
-    message.textContent = "The ranking could not be loaded. Please try again.";
+    message.textContent = unavailable;
     monitoring?.reportError(error);
   }
 }
