@@ -19,7 +19,7 @@ export function layout(
   description: string,
   path: string,
   content: string,
-  options: { noindex?: boolean; ga?: string } = {},
+  options: { noindex?: boolean } = {},
 ) {
   const canonical = origin + path;
   return `<!doctype html>
@@ -33,7 +33,6 @@ ${options.noindex ? '<meta name="robots" content="noindex">' : ""}
 <meta property="og:title" content="${escapeHTML(title)}"><meta property="og:description" content="${escapeHTML(description)}">
 <meta property="og:url" content="${escapeHTML(canonical)}"><meta property="og:image" content="${origin}/assets/social.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="analytics-id" content="${escapeHTML(options.ga || "")}">
 <link rel="icon" href="/assets/favicon-16.png" type="image/png" sizes="16x16">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/favicon-48.png" type="image/png" sizes="48x48">
@@ -54,7 +53,7 @@ ${options.noindex ? '<meta name="robots" content="noindex">' : ""}
 </body></html>`;
 }
 
-export function home(ga = "") {
+export function home() {
   return layout(
     "MALSignature — Your anime story, made to share",
     "Create your free, automatically updating MyAnimeList signature. Two classic styles, ready for your profile, website or forum.",
@@ -95,11 +94,10 @@ export function home(ga = "") {
   <div><span class="feature-number">02</span><h2>Copy. Paste. You’re in.</h2><p>Grab a link, BBCode or HTML.<br> At home on your favourite forum.</p></div>
   <div><span class="feature-number">03</span><h2>Let it keep up</h2><p>Active signatures refresh automatically.<br> No need to replace your link.</p></div>
 </section>`,
-    { ga },
   );
 }
 
-export function result(ga = "") {
+export function result() {
   return layout(
     "Your signature — MALSignature",
     "Preview your MyAnimeList signature and copy its image URL, BBCode or HTML.",
@@ -124,11 +122,11 @@ export function result(ga = "") {
   </div>
   <p class="result-note"><span class="status-dot" aria-hidden="true"></span> The image updates. Your link stays the same.</p>
 </section>`,
-    { noindex: true, ga },
+    { noindex: true },
   );
 }
 
-export function rankingPage(ranking: Ranking, page: number, ga = "") {
+export function rankingPage(ranking: Ranking, page: number) {
   const total = ranking.entries.length;
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const path = page === 1 ? "/ranking/" : `/ranking/page/${page}/`;
@@ -185,7 +183,7 @@ export function rankingPage(ranking: Ranking, page: number, ga = "") {
   </tbody></table></div>
   <div class="ranking-bottom"><p>Last 30 days · Updated daily.</p><nav class="pagination" aria-label="Leaderboard pages">${page > 1 ? `<a href="${url(page - 1)}" ${page > 2 ? 'rel="nofollow"' : ""} aria-label="Previous page"><span class="page-arrow page-arrow-back">${icon("back")}</span></a>` : ""}${navigation}${page < pages ? `<a href="${url(page + 1)}" rel="nofollow" aria-label="Next page"><span class="page-arrow">${icon("arrow")}</span></a>` : ""}</nav></div>
 </section>`,
-    { ga, noindex: page > 1 },
+    { noindex: page > 1 },
   );
 }
 

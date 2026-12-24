@@ -1,11 +1,6 @@
 /** biome-ignore-all lint/style/noNonNullAssertion: Required elements and data attributes are owned by the shared page templates. */
 import type { RankingSearchIndex } from "../src/ranking-search";
 
-type AnalyticsWindow = Window & {
-  dataLayer?: unknown[];
-  gtag?: (...args: unknown[]) => void;
-};
-const analytics = window as AnalyticsWindow;
 let monitoring: typeof import("./monitoring") | undefined;
 if (location.hostname === "malsignature.com") {
   const loadMonitoring = () => {
@@ -25,33 +20,6 @@ if (location.hostname === "malsignature.com") {
 function announce(message: string) {
   const region = document.querySelector("#announcement");
   if (region) region.textContent = message;
-}
-function event(name: string, details: Record<string, string> = {}) {
-  analytics.gtag?.("event", name, details);
-}
-function pageView() {
-  analytics.gtag?.("event", "page_view", {
-    page_location: location.origin + location.pathname,
-    page_title: document.title,
-  });
-}
-
-const measurementId = document.querySelector<HTMLMetaElement>(
-  'meta[name="analytics-id"]',
-)?.content;
-if (measurementId && location.hostname === "malsignature.com") {
-  analytics.dataLayer = [];
-  analytics.gtag = function () {
-    // biome-ignore lint/complexity/noArguments: Google tag commands use the native Arguments object.
-    analytics.dataLayer?.push(arguments);
-  };
-  analytics.gtag("js", new Date());
-  analytics.gtag("config", measurementId, { send_page_view: false });
-  const script = document.createElement("script");
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
-  script.async = true;
-  document.head.append(script);
-  pageView();
 }
 
 /**
@@ -169,7 +137,6 @@ async function navigate(href: string, push = true) {
     } else update();
     if (controller.signal.aborted) return;
     announce(document.title);
-    pageView();
   } catch (error) {
     if (controller.signal.aborted) return;
     monitoring?.reportError(error);
@@ -280,7 +247,6 @@ async function generate(form: HTMLFormElement) {
         input.setAttribute("aria-invalid", "true");
       return;
     }
-    event("signature_generated");
     if (form.isConnected)
       await navigate(
         `/signature/?username=${encodeURIComponent(data.username)}&style=normal`,
@@ -377,7 +343,6 @@ document.addEventListener("click", async (click) => {
         span.textContent = "Copy";
         delete copy.dataset.copied;
       }, 2000);
-      event("embed_copied", { format: copy.dataset.copy! });
     } catch {
       input.focus();
       input.select();

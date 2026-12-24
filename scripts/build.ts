@@ -125,7 +125,6 @@ export async function build() {
       else if (output.path.endsWith(".js"))
         await cp(output.path, join(".build/sourcemaps", basename(output.path)));
     }
-    const ga = process.env.GOOGLE_ANALYTICS_ID || "";
     const release = process.env.SENTRY_RELEASE || "";
     const writePage = async (path: string, html: string) => {
       const destination = join(staging, path);
@@ -141,8 +140,8 @@ export async function build() {
           ),
       );
     };
-    await writePage("index.html", home(ga));
-    await writePage("signature/index.html", result(ga));
+    await writePage("index.html", home());
+    await writePage("signature/index.html", result());
     await writePage("404.html", notFound());
     const paths = ["/"];
     for (
@@ -152,10 +151,7 @@ export async function build() {
     ) {
       const path = page === 1 ? "/ranking/" : `/ranking/page/${page}/`;
       paths.push(path);
-      await writePage(
-        `${path.slice(1)}index.html`,
-        rankingPage(ranking, page, ga),
-      );
+      await writePage(`${path.slice(1)}index.html`, rankingPage(ranking, page));
     }
     const searchDirectory = join(staging, searchPath);
     await mkdir(searchDirectory, { recursive: true });
